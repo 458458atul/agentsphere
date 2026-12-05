@@ -10,6 +10,11 @@ const agentSchema = z.object({
 
 export const createAgent = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
+    // ROLE CHECK: Sirf OWNER aur AI_BUILDER hi agent bana sakte hain
+    if (req.user!.role !== 'OWNER' && req.user!.role !== 'AI_BUILDER') {
+      return res.status(403).json({ error: 'Forbidden: Only Owners and AI Builders can create agents' });
+    }
+
     const { name, description } = agentSchema.parse(req.body);
     const tenantId = String(req.user!.tenantId);
 
@@ -41,6 +46,11 @@ export const getAgents = async (req: AuthRequest, res: Response): Promise<any> =
 
 export const updateAgent = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
+    // ROLE CHECK: Sirf OWNER aur AI_BUILDER hi agent update kar sakte hain
+    if (req.user!.role !== 'OWNER' && req.user!.role !== 'AI_BUILDER') {
+      return res.status(403).json({ error: 'Forbidden: Only Owners and AI Builders can update agents' });
+    }
+
     const { id } = req.params;
     const { name, description } = agentSchema.parse(req.body);
     const tenantId = String(req.user!.tenantId);

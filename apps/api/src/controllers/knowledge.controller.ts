@@ -10,6 +10,11 @@ const sourceSchema = z.object({
 
 export const createKnowledgeSource = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
+    // ROLE CHECK: Sirf OWNER aur AI_BUILDER hi knowledge source bana sakte hain
+    if (req.user!.role !== 'OWNER' && req.user!.role !== 'AI_BUILDER') {
+      return res.status(403).json({ error: 'Forbidden: Only Owners and AI Builders can create knowledge sources' });
+    }
+
     const { name, type } = sourceSchema.parse(req.body);
     const tenantId = String(req.user!.tenantId);
 
@@ -28,6 +33,11 @@ export const createKnowledgeSource = async (req: AuthRequest, res: Response): Pr
 
 export const uploadDocument = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
+    // ROLE CHECK: Sirf OWNER aur AI_BUILDER hi document upload kar sakte hain
+    if (req.user!.role !== 'OWNER' && req.user!.role !== 'AI_BUILDER') {
+      return res.status(403).json({ error: 'Forbidden: Only Owners and AI Builders can upload documents' });
+    }
+
     const { sourceId } = req.params;
     const tenantId = String(req.user!.tenantId);
 
