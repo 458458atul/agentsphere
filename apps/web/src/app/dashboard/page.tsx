@@ -58,6 +58,9 @@ export default function DashboardPage() {
           <Link href="/dashboard/team" className="px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-gray-900">
             Team
           </Link>
+<Link href="/dashboard/approvals" className="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700">
+  Approvals
+</Link>
           <button onClick={handleLogout} className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
             Logout
           </button>
