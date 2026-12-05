@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 1. TENANT & USER MANAGEMENT
+// ==========================================
+
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users        User[]
+  agents       Agent[]
+  knowledge    KnowledgeSource[]
+  tools        Tool[]
+  executions   Execution[]
+  usageRecords UsageRecord[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  tenantId     String
+  email        String   @unique
+  passwordHash String
+  role         String   // "OWNER", "AI_BUILDER", "WORKFLOW_OPERATOR", "AUDITOR", "PLATFORM_ADMIN"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  auditLogs AuditLog[]
+}
+
+// ==========================================
+// 2. AGENT & PROMPT VERSIONS
+// ==========================================
+
+model Agent {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  prompts    PromptVersion[]
+  tools      AgentTool[]
+  knowledge  AgentKnowledge[]
+  executions Execution[]
+}
+
+model PromptVersion {
+  id        String   @id @default(uuid())
+  agentId   String
+  version   Int      // 1, 2, 3...
+  content   String   // The prompt text
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, version])
+}
+
+// ==========================================
+// 3. TOOLS & PERMISSIONS
+// ==========================================
+
+model Tool {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  description String?
+  schema      Json     // JSON schema for tool inputs
+  endpoint    String?  // URL to call
+  createdAt   DateTime @default(now())
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agents AgentTool[]
+}
+
+model AgentTool {
+  agentId String
+  toolId  String
+
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  tool  Tool  @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@id([agentId, toolId])
+}
+
+// ==========================================
+// 4. KNOWLEDGE & DOCUMENTS
+// ==========================================
+
+model KnowledgeSource {
+  id        String   @id @default(uuid())
+  tenantId  String
+  name      String
+  type      String   // "PDF", "TXT", "URL"
+  status    String   @default("PENDING") // PENDING, PROCESSING, READY, FAILED
+  createdAt DateTime @default(now())
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  documents Document[]
+  agents    AgentKnowledge[]
+}
+
+model Document {
+  id        String   @id @default(uuid())
+  sourceId  String
+  content   String   // Extracted text
+  metadata  Json?    
+  createdAt DateTime @default(now())
+
+  source KnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  chunks DocumentChunk[]
+}
+
+model DocumentChunk {
+  id         String   @id @default(uuid())
+  documentId String
+  content    String
+  embedding  Json?    // Vector embeddings
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+model AgentKnowledge {
+  agentId  String
+  sourceId String
+
+  agent  Agent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  source KnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@id([agentId, sourceId])
+}
+
+// ==========================================
+// 5. EXECUTIONS & USAGE
+// ==========================================
+
+model Execution {
+  id        String   @id @default(uuid())
+  tenantId  String
+  agentId   String
+  status    String   @default("PENDING") // PENDING, RUNNING, PAUSED, COMPLETED, FAILED
+  input     Json
+  output    Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agent     Agent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  steps     ExecutionStep[]
+  approvals ApprovalEvent[]
+}
+
+model ExecutionStep {
+  id          String   @id @default(uuid())
+  executionId String
+  stepNumber  Int
+  type        String   // "LLM_CALL", "TOOL_CALL", "APPROVAL"
+  input       Json?
+  output      Json?
+  status      String   // SUCCESS, FAILED
+  createdAt   DateTime @default(now())
+
+  execution Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+}
+
+model ApprovalEvent {
+  id          String   @id @default(uuid())
+  executionId String
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  reason      String?
+  createdAt   DateTime @default(now())
+
+  execution Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+}
+
+model UsageRecord {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tokensUsed  Int      @default(0)
+  cost        Float    @default(0.0)
+  timestamp   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+// ==========================================
+// 6. AUDIT LOGS
+// ==========================================
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String   // "CREATE_AGENT", "UPDATE_PROMPT", "DELETE_TOOL"
+  details   Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

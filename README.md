@@ -1,40 +1,52 @@
-\# AgentSphere
+\# AgentSphere - Multi-Tenant AI Agent Platform
 
 
 
-Multi-Tenant AI Agent, Knowledge \& Workflow Automation Platform.
+\## 🚀 Overview
+
+AgentSphere is a SaaS platform where organizations can build, manage, and execute AI agents with strict tenant isolation, tool allowlists, and human-in-the-loop approvals.
 
 
 
-\## Status
+\## 🛠️ Tech Stack
 
-🚧 Phase 0 — Foundation setup
+\- \*\*Frontend:\*\* Next.js 16 (App Router), Tailwind CSS, TypeScript
 
+\- \*\*Backend:\*\* Node.js, Express.js, Prisma ORM
 
+\- \*\*Database:\*\* PostgreSQL
 
-\## Tech Stack
+\- \*\*AI Service:\*\* Python FastAPI (Model Gateway)
 
-\- Next.js + TypeScript + Tailwind (frontend)
-
-\- Node.js + Express (core API)
-
-\- FastAPI (Python services)
-
-\- PostgreSQL, Redis
-
-\- Docker, GitHub Actions
+\- \*\*Authentication:\*\* JWT + Multi-Tenancy
 
 
 
-\## Structure
+\## 📦 Setup Instructions
 
-\- `apps/web` — Next.js frontend
 
-\- `apps/api` — Express backend
 
-\- `services/doc-pipeline` — FastAPI document service
+\### Prerequisites
 
-\- `services/model-gateway` — FastAPI model gateway
+\- Node.js 20+
 
-\- `docs/` — architecture \& diagrams
+\- Python 3.11+
+
+\- Docker \& Docker Compose
+
+\- PostgreSQL (local ya Docker)
+
+
+
+\### Local Development
+
+
+
+1\. \*\*Clone the repository\*\*
+
+&#x20;  ```bash
+
+&#x20;  git clone https://github.com/458458atul/agentsphere.git
+
+&#x20;  cd agentsphere
 
