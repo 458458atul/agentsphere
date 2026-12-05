@@ -1,17 +1,1 @@
-{
-  "compilerOptions": {
-    "target": "es2022",
-    "module": "commonjs",
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "strict": false,
-    "skipLibCheck": true,
-    "moduleResolution": "node",
-    "ignoreDeprecations": "6.0",
-    "resolveJsonModule": true
-  },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
-}
+{\n  "compilerOptions": {\n    "target": "es2022",\n    "module": "commonjs",\n    "rootDir": "./src",\n    "outDir": "./dist",\n    "esModuleInterop": true,\n    "forceConsistentCasingInFileNames": true,\n    "strict": false,\n    "skipLibCheck": true,\n    "moduleResolution": "node",\n    "ignoreDeprecations": "6.0",\n    "resolveJsonModule": true,\n    "types": ["node", "express"]\n  },\n  "include": ["src/**/*"],\n  "exclude": ["node_modules"]\n}
