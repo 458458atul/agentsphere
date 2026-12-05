@@ -4,7 +4,7 @@
 
 \## 🚀 Overview
 
-AgentSphere is a SaaS platform where organizations can build, manage, and execute AI agents with strict tenant isolation, tool allowlists, and human-in-the-loop approvals.
+AgentSphere is a full-stack SaaS platform where organizations (tenants) can create, manage, and execute AI agents securely with strict data isolation, Role-Based Access Control (RBAC), and Asli AI integration (Google Gemini).
 
 
 
@@ -12,37 +12,49 @@ AgentSphere is a SaaS platform where organizations can build, manage, and execut
 
 \- \*\*Frontend:\*\* Next.js 16 (App Router), Tailwind CSS, TypeScript
 
-\- \*\*Backend:\*\* Node.js, Express.js, Prisma ORM
+\- \*\*Backend:\*\* Node.js, Express.js, Prisma ORM, Zod
 
 \- \*\*Database:\*\* PostgreSQL
 
-\- \*\*AI Service:\*\* Python FastAPI (Model Gateway)
+\- \*\*AI Service:\*\* Python FastAPI (Gateway for Gemini)
 
-\- \*\*Authentication:\*\* JWT + Multi-Tenancy
+\- \*\*DevOps:\*\* Docker, Docker Compose
 
 
 
-\## 📦 Setup Instructions
+\## 🔒 Key Features
+
+1\. \*\*Multi-Tenancy:\*\* Har organization ka data alag hota hai (`tenantId`).
+
+2\. \*\*Role-Based Access Control (RBAC):\*\* Owner, AI Builder, Auditor, Workflow Operator.
+
+3\. \*\*AI Integration:\*\* Real-time responses from Google Gemini.
+
+4\. \*\*Human-in-the-Loop:\*\* Agents pause for human approval on sensitive actions.
+
+5\. \*\*Tool Registry:\*\* Secure API integrations for agents.
+
+6\. \*\*Knowledge Base:\*\* Upload documents for AI context (RAG).
+
+
+
+\## 🚦 Getting Started (Local)
 
 
 
 \### Prerequisites
 
+\- Docker \& Docker Compose
+
 \- Node.js 20+
 
 \- Python 3.11+
 
-\- Docker \& Docker Compose
-
-\- PostgreSQL (local ya Docker)
 
 
+\### Steps
 
-\### Local Development
-
-
-
-1\. \*\*Clone the repository\*\*
+1\. Clone the repo:
 
 &#x20;  ```bash
 
