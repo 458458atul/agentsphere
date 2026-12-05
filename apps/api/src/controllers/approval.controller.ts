@@ -35,6 +35,11 @@ export const createApproval = async (req: AuthRequest, res: Response): Promise<a
 
 export const updateApproval = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
+    // ROLE CHECK: Sirf OWNER approve/reject kar sakta hai
+    if (req.user!.role !== 'OWNER') {
+      return res.status(403).json({ error: 'Forbidden: Only Owners can approve or reject' });
+    }
+
     const { id } = req.params; 
     const { status, reason } = approveSchema.parse(req.body);
     const tenantId = String(req.user!.tenantId);

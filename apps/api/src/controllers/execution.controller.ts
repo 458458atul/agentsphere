@@ -51,16 +51,31 @@ export const chatWithAgent = async (req: AuthRequest, res: Response): Promise<an
       return res.status(502).json({ error: 'AI Gateway unreachable or timeout' });
     }
 
-    // 4. Save AI Response in Execution
+    // 4. AUTO-GENERATE APPROVAL (Yahan add kiya hai)
+    await prisma.approvalEvent.create({
+      data: {
+        executionId: execution.id,
+        status: 'PENDING',
+        reason: 'Auto-generated approval for demo',
+      },
+    });
+
+    // Execution ko PAUSED kar do
+    await prisma.execution.update({
+      where: { id: execution.id },
+      data: { status: 'PAUSED' },
+    });
+
+    // 5. Save AI Response in Execution
     const finalExecution = await prisma.execution.update({
       where: { id: execution.id },
       data: {
-        status: 'COMPLETED',
+        status: 'COMPLETED', // Note: Approval ke baad ise COMPLETED karenge
         output: { content: aiResponse.content, tokens: aiResponse.total_tokens },
       },
     });
 
-    // 5. Record Usage (Token count)
+    // 6. Record Usage (Token count)
     await prisma.usageRecord.create({
       data: {
         tenantId,
