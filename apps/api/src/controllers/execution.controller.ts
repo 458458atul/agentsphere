@@ -31,7 +31,7 @@ export const chatWithAgent = async (req: AuthRequest, res: Response): Promise<an
     });
 
     // 3. Call Python Model Gateway
-    const gatewayUrl = 'http://agentsphere-model-gateway-1:8002';
+    const gatewayUrl = process.env.MODEL_GATEWAY_URL || 'http://agentsphere-model-gateway-1:8002';
     
     let aiResponse;
     try {
