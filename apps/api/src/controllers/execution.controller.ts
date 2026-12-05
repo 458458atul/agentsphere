@@ -31,7 +31,7 @@ export const chatWithAgent = async (req: AuthRequest, res: Response): Promise<an
     });
 
     // 3. Call Python Model Gateway
-    const gatewayUrl = 'http://127.0.0.1:8002'; 
+    const gatewayUrl = 'http://agentsphere-model-gateway-1:8002';
     
     let aiResponse;
     try {
@@ -39,7 +39,7 @@ export const chatWithAgent = async (req: AuthRequest, res: Response): Promise<an
         provider: 'gemini', 
         model: 'gemini-3.5-flash-lite',
         prompt: prompt,
-      }, { timeout: 15000 }); 
+      }, { timeout: 60000 }); 
       
       aiResponse = response.data;
     } catch (error: any) {
